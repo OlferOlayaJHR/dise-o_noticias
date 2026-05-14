@@ -477,7 +477,7 @@ function VideoSide({ slide }) {
           </button>
         </div>
 
-        <div className="video-caption">“{v.chapter}”</div>
+        <div className="video-caption">"{v.chapter}"</div>
 
         <div className="video-bottom" onClick={(e) => e.stopPropagation()}>
           <div className="video-presenter">
@@ -586,7 +586,7 @@ function TimelineRail({ months, activeMonth, setActiveMonth }) {
 }
 
 /* ─── Release card ─── */
-function Release({ r, liked, onLike }) {
+function Release({ r, liked, onLike, onOpen }) {
   const tone = TYPE_TONE[r.type];
   const chipClass = `chip chip-${r.type}`;
   return (
@@ -600,7 +600,10 @@ function Release({ r, liked, onLike }) {
             <span className="release-date">{r.date}</span>
             {r.badge && <span className="release-badge">{r.badge}</span>}
           </div>
-          <h3 className="release-title">{r.title}</h3>
+          <h3
+            className={`release-title${onOpen ? ' is-link' : ''}`}
+            onClick={onOpen ? () => onOpen(r) : undefined}
+          >{r.title}</h3>
           <p className="release-deck">{r.deck}</p>
           {r.bullets && (
             <ul className="release-bullets">
@@ -859,6 +862,152 @@ function Footer() {
   );
 }
 
+/* ─── Article page view ─── */
+function ArticleView({ release, allReleases, onBack, onOpen }) {
+  const r = release;
+  const initials = r.author
+    ? r.author.split(' ').map(w => w[0]).slice(0, 2).join('')
+    : '?';
+  const related = allReleases.filter(x => x.version !== r.version).slice(0, 3);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [r.version]);
+
+  return (
+    <>
+      {/* Breadcrumb */}
+      <div className="article-nav">
+        <div className="article-nav-inner">
+          <button className="article-back-btn" onClick={onBack}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m19 12H5"/><path d="m12 5-7 7 7 7"/></svg>
+            Novedades del producto
+          </button>
+        </div>
+      </div>
+
+      {/* Article header */}
+      <div className="article-header">
+        <div className="article-header-inner">
+          <div className="article-meta-row">
+            <span className={`chip chip-${r.type}`}>{CAT_LABEL[r.type]}</span>
+            <span className="article-version">{r.version}</span>
+            <span className="article-date-meta">{r.date}</span>
+          </div>
+          <h1 className="article-title">{r.title}</h1>
+          <p className="article-lead-deck">{r.deck}</p>
+          {r.author && (
+            <div className="article-byline">
+              <span className="article-byline-avatar">{initials}</span>
+              <div className="article-byline-text">
+                <strong>{r.author}</strong>
+                {r.role && <span> · {r.role}</span>}
+                <span className="article-byline-sep"> · {r.date}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Video hero */}
+      {r.articleVideo && (
+        <div className="article-video-hero">
+          <div className="article-video-container">
+            <video
+              src={r.articleVideo}
+              controls
+              playsInline
+              preload="metadata"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Article body */}
+      <div className="article-body-wrap">
+        <div className="article-body">
+          {r.articleBody ? (
+            <>
+              <p className="article-lead-para">{r.articleBody.lead}</p>
+              {r.articleBody.body && <p>{r.articleBody.body}</p>}
+
+              {r.articleBody.videoSection && (
+                <>
+                  <div className="article-section-title">Qué verás en el video</div>
+                  <p>{r.articleBody.videoSection}</p>
+                </>
+              )}
+
+              {r.articleBody.whyItMatters && (
+                <div className="article-callout">
+                  <span className="article-callout-label">Por qué importa</span>
+                  <p>{r.articleBody.whyItMatters}</p>
+                </div>
+              )}
+
+              {r.articleBody.useCases && r.articleBody.useCases.length > 0 && (
+                <>
+                  <div className="article-section-title">Úsalo cuando necesites</div>
+                  <div className="article-use-tags">
+                    {r.articleBody.useCases.map((u, i) => (
+                      <span key={i} className="article-use-tag">{u}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {r.articleBody.disclaimer && (
+                <div className="article-disclaimer">
+                  <div className="article-disclaimer-icon">
+                    <Icon.warn />
+                  </div>
+                  <div className="article-disclaimer-text">
+                    <strong>Uso responsable</strong>
+                    {r.articleBody.disclaimer}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="article-lead-para">{r.deck}</p>
+              {r.bullets && r.bullets.length > 0 && (
+                <>
+                  <div className="article-section-title">Aspectos clave</div>
+                  <ul className="article-bullets-list">
+                    {r.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Related articles */}
+      {related.length > 0 && (
+        <div className="article-related">
+          <div className="article-related-inner">
+            <div className="article-related-label">También en novedades</div>
+            <div className="article-related-grid">
+              {related.map(rel => (
+                <button key={rel.version} className="article-related-card" onClick={() => onOpen(rel)}>
+                  <div className="article-related-card-meta">
+                    <span className={`chip chip-${rel.type}`}>{CAT_LABEL[rel.type]}</span>
+                    <span className="article-version">{rel.version}</span>
+                  </div>
+                  <div className="article-related-card-title">{rel.title}</div>
+                  <div className="article-related-card-date">{rel.date}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 Object.assign(window, {
-  Icon, LouisLogo, Topbar, Header, StatusStrip, Intro, FeaturedCarousel, Carousel3D, Filters, TimelineRail, Release, Roadmap, Subscribe, Footer,
+  Icon, LouisLogo, Topbar, Header, StatusStrip, Intro, FeaturedCarousel, Carousel3D, Filters, TimelineRail, Release, ArticleView, Roadmap, Subscribe, Footer,
 });

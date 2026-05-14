@@ -16,6 +16,7 @@ function App() {
   const [search, setSearch] = useState('');
   const [likes, setLikes] = useState(() => new Set());
   const [activeMonth, setActiveMonth] = useState(null);
+  const [openArticle, setOpenArticle] = useState(null);
 
   const listRef = useRef(null);
 
@@ -90,48 +91,61 @@ function App() {
     <>
       <Topbar />
       <Header />
-      {t.showFeatured && <Intro onJump={scrollToList} heroStyle={t.heroStyle} />}
 
-      <section className="shell section" ref={listRef}>
-        <div className="section-head">
-          <div>
-            <h2 className="section-title">
-              {activeCat === 'all' ? 'Todas las actualizaciones' : CAT_LABEL[activeCat]}
-              <span style={{
-                fontFamily:'var(--f-mono)', fontSize: 14, color:'var(--c-text-sec)',
-                fontWeight: 500, letterSpacing: '0.02em', marginLeft: 4,
-              }}>
-                {filtered.length}
-              </span>
-            </h2>
-            <p className="section-sub">
-              {search.trim()
-                ? <>Resultados para “<b style={{color:'var(--c-text)'}}>{search}</b>”</>
-                : activeMonth
-                  ? <>Filtrando por mes · <b style={{color:'var(--c-text)'}}>{months.find(m => m.key === activeMonth)?.label}</b></>
-                  : 'En orden cronológico inverso. Cada entrada incluye autor, alcance e impacto medido.'}
-            </p>
-          </div>
-        </div>
+      {openArticle ? (
+        <ArticleView
+          release={openArticle}
+          allReleases={RELEASES}
+          onBack={() => setOpenArticle(null)}
+          onOpen={setOpenArticle}
+        />
+      ) : (
+        <>
+          {t.showFeatured && <Intro onJump={scrollToList} heroStyle={t.heroStyle} />}
 
-        <div className="timeline">
-          <TimelineRail months={months} activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
-          <div className={`releases releases--${t.density}`}>
-            {filtered.length === 0 ? (
-              <div className="empty-state">
-                Sin resultados con los filtros activos. Prueba con otro mes, otra categoría o quita la búsqueda.
+          <section className="shell section" ref={listRef}>
+            <div className="section-head">
+              <div>
+                <h2 className="section-title">
+                  {activeCat === 'all' ? 'Todas las actualizaciones' : CAT_LABEL[activeCat]}
+                  <span style={{
+                    fontFamily:'var(--f-mono)', fontSize: 14, color:'var(--c-text-sec)',
+                    fontWeight: 500, letterSpacing: '0.02em', marginLeft: 4,
+                  }}>
+                    {filtered.length}
+                  </span>
+                </h2>
+                <p className="section-sub">
+                  {search.trim()
+                    ? <>Resultados para "<b style={{color:'var(--c-text)'}}>{search}</b>"</>
+                    : activeMonth
+                      ? <>Filtrando por mes · <b style={{color:'var(--c-text)'}}>{months.find(m => m.key === activeMonth)?.label}</b></>
+                      : 'En orden cronológico inverso. Cada entrada incluye autor, alcance e impacto medido.'}
+                </p>
               </div>
-            ) : filtered.map(r => (
-              <Release
-                key={r.version}
-                r={r}
-                liked={likes.has(r.version)}
-                onLike={toggleLike}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
+
+            <div className="timeline">
+              <TimelineRail months={months} activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
+              <div className={`releases releases--${t.density}`}>
+                {filtered.length === 0 ? (
+                  <div className="empty-state">
+                    Sin resultados con los filtros activos. Prueba con otro mes, otra categoría o quita la búsqueda.
+                  </div>
+                ) : filtered.map(r => (
+                  <Release
+                    key={r.version}
+                    r={r}
+                    liked={likes.has(r.version)}
+                    onLike={toggleLike}
+                    onOpen={setOpenArticle}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* <Roadmap /> */}
       <Footer />

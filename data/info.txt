@@ -1,0 +1,23 @@
+Encuentra la cita exacta, no solo una respuesta
+ 
+En investigación jurídica, muchas veces el reto no es saber que existe una respuesta, sino encontrar el soporte preciso: la norma, sentencia, concepto o documento que permite defender una posición con seguridad. Con Louis, ahora puedes hacer una pregunta en lenguaje natural y consultar un corpus jurídico de más de 70.000 documentos. El sistema responde con base en fuentes legales internas, muestra las citas utilizadas, indica la página exacta del documento y subraya el fragmento relevante para que puedas verificarlo directamente en la interfaz.
+ 
+Esta funcionalidad está diseñada para reducir el tiempo que los abogados dedican a buscar, abrir, leer y contrastar documentos uno por uno. En lugar de empezar desde cero, Louis ayuda a llegar más rápido al punto de partida correcto: una respuesta trazable, con fuente visible y evidencia verificable. La IA no reemplaza el criterio jurídico; lo potencia, porque permite dedicar menos tiempo a la búsqueda mecánica y más tiempo al análisis, la estrategia y la construcción del argumento.
+ 
+Qué verás en el video:
+
+Una persona formula una pregunta jurídica dentro del sistema. Louis consulta el corpus de la firma, genera una respuesta sustentada en documentos legales, muestra las fuentes utilizadas, permite abrir cada documento, identifica la página exacta y subraya el texto relevante.
+ 
+[Video]
+ 
+Por qué importa:
+
+Porque una buena investigación jurídica no depende solo de encontrar información, sino de poder confiar, verificar y citar la fuente correcta.
+ 
+Úsalo cuando necesites:
+
+investigar una posición jurídica, encontrar soporte normativo o jurisprudencial, validar una hipótesis, preparar un concepto, construir una demanda, contestar un requerimiento o ubicar rápidamente el fundamento de una respuesta.
+ 
+Mensaje de uso responsable:
+
+Louis acelera la investigación y mejora la trazabilidad, pero toda respuesta debe ser revisada por el profesional responsable antes de ser usada en un documento, concepto o comunicación con clientes.

@@ -17,6 +17,14 @@
 </head>
 <body>
   <div id="root"></div>
+  <div id="dev-error" style="display:none;position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:14px 20px;font:13px monospace;z-index:99999;white-space:pre-wrap;max-height:50vh;overflow:auto"></div>
+  <script>
+    window.onerror = function(msg, src, line, col, err) {
+      var el = document.getElementById('dev-error');
+      el.style.display = 'block';
+      el.textContent = '❌ ERROR en ' + (src || '?').split('/').pop() + ':' + line + '\n' + msg;
+    };
+  </script>
 
   <script type="text/babel" src="tweaks-panel.jsx"></script>
   <script type="text/babel" src="data.jsx"></script>
