@@ -257,6 +257,8 @@ const CAROUSEL = [
       'Exportación a expediente jurídico estructurado en un clic.',
     ],
     author: 'Marta Espósito', role: 'Product · Plataforma', initials: 'ME',
+    youtubeVideo: 'https://www.youtube.com/watch?v=UxbULt_hCdA',
+    youtubeTitle: 'Video destacado de Louis Reason',
     mock: {
       primary: 'Analizando · 184 documentos',
       primaryMeta: '2,7s',
@@ -293,6 +295,9 @@ const CAROUSEL = [
       'Sincronización bidireccional de carpetas y favoritos.',
     ],
     author: 'Pablo Ríos', role: 'Integraciones', initials: 'PR',
+    youtubeVideo: 'https://www.youtube.com/watch?v=YmQ7jRgf4f0',
+    youtubeTitle: 'Video destacado de integraciones Louis',
+    videoPlacement: 'mock',
     metrics: [
       { value: '3',     label: 'plataformas activas' },
       { value: '1-clic',label: 'autenticación OAuth' },

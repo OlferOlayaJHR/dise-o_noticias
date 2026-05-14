@@ -94,7 +94,7 @@ function StatusStrip() {
 }
 
 /* ─── Page intro + featured carousel ─── */
-function Intro({ onJump, heroStyle }) {
+function Intro({ onJump, heroStyle, onOpen }) {
   return (
     <section className="shell intro">
       <div className="intro-eyebrow"><Icon.spark /> IA en Acción · utilidad antes que hype</div>
@@ -109,13 +109,13 @@ function Intro({ onJump, heroStyle }) {
         <button className="btn btn-ghost">Suscribirme al changelog</button>
       </div>
 
-      <FeaturedCarousel variant={heroStyle} />
+      <FeaturedCarousel variant={heroStyle} onOpen={onOpen} />
     </section>
   );
 }
 
 /* ─── 3D Carousel ─── */
-function Carousel3D() {
+function Carousel3D({ onOpen }) {
   const n = CAROUSEL.length;
   const ANGLE = 360 / n;
   const RADIUS = 500;
@@ -171,31 +171,43 @@ function Carousel3D() {
               <div
                 key={s.version}
                 data-type={s.type}
+                data-version={s.version}
                 className={`c3d-card${isActive ? ' is-active' : ' is-hidden'}${isBehind ? ' is-behind' : ''}`}
                 style={{ transform: `rotateY(${i * ANGLE}deg) translateZ(${RADIUS}px)` }}
                 onClick={() => !isActive && goTo(i)}
                 aria-hidden={!isActive}
               >
-                <article className="featured">
+                <article className="featured" data-version={s.version}>
                   <div className="featured-body">
                     <div className="featured-meta">
-                      <span className="version-chip">{s.version}</span>
                       <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
-                      <span className="featured-status">{s.status}</span>
                       <span className="featured-date">{s.date}</span>
                     </div>
-                    <h2 className="featured-title">{s.title}</h2>
+                    <h2
+                      className={`featured-title${onOpen ? ' is-link' : ''}`}
+                      onClick={onOpen ? () => onOpen(s) : undefined}
+                    >{s.title}</h2>
                     <p className="featured-deck">{s.deck}</p>
                     <ul className="featured-bullets">
                       {s.bullets.map((b, j) => <li key={j}>{b}</li>)}
                     </ul>
                     <div className="featured-author">
-                      <span className="featured-avatar">{s.initials}</span>
-                      <span><b>{s.author}</b> · {s.role}</span>
+                      <span className="featured-avatar">EI</span>
+                      <span><b>Equipo de innovación</b></span>
                     </div>
+                    {onOpen && (
+                      <button className="featured-read-more" onClick={() => onOpen(s)}>
+                        Leer artículo
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+                      </button>
+                    )}
                   </div>
                   <div className="featured-side">
-                    {s.realVideo ? <RealVideoSide slide={s} /> : <MetricsSide slide={s} />}
+                    {s.youtubeVideo && s.videoPlacement === 'mock'
+                      ? <VideoMetricsSide slide={s} />
+                      : s.realVideo || s.youtubeVideo
+                        ? <RealVideoSide slide={s} />
+                        : <MetricsSide slide={s} />}
                   </div>
                 </article>
               </div>
@@ -237,8 +249,8 @@ function Carousel3D() {
 }
 
 /* ─── Featured carousel (5 highlights) with mockup OR video variant ─── */
-function FeaturedCarousel({ variant = 'carousel' }) {
-  if (variant === '3d') return <Carousel3D />;
+function FeaturedCarousel({ variant = 'carousel', onOpen }) {
+  if (variant === '3d') return <Carousel3D onOpen={onOpen} />;
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [leavingIdx, setLeavingIdx] = useState(null);
@@ -283,25 +295,34 @@ function FeaturedCarousel({ variant = 'carousel' }) {
     <>
       <div className="featured-body">
         <div className="featured-meta">
-          <span className="version-chip">{s.version}</span>
           <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
-          <span className="featured-status">{s.status}</span>
           <span className="featured-date">{s.date}</span>
         </div>
-        <h2 className="featured-title">{s.title}</h2>
+        <h2
+          className={`featured-title${onOpen ? ' is-link' : ''}`}
+          onClick={onOpen ? () => onOpen(s) : undefined}
+        >{s.title}</h2>
         <p className="featured-deck">{s.deck}</p>
         <ul className="featured-bullets">
           {s.bullets.map((b, i) => <li key={i}>{b}</li>)}
         </ul>
         <div className="featured-author">
-          <span className="featured-avatar">{s.initials}</span>
-          <span><b>{s.author}</b>{' \u00b7 '}{s.role}</span>
+          <span className="featured-avatar">EI</span>
+          <span><b>Equipo de innovaci\u00f3n</b></span>
         </div>
+        {onOpen && (
+          <button className="featured-read-more" onClick={() => onOpen(s)}>
+            Leer art\u00edculo
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+          </button>
+        )}
       </div>
 
       <div className="featured-side">
-        {s.realVideo
-          ? <RealVideoSide slide={s} />
+        {s.youtubeVideo && s.videoPlacement === 'mock'
+          ? <VideoMetricsSide slide={s} />
+          : s.realVideo || s.youtubeVideo
+            ? <RealVideoSide slide={s} />
           : variant === 'video'
             ? <VideoSide slide={s} />
             : <MetricsSide slide={s} />}
@@ -323,6 +344,7 @@ function FeaturedCarousel({ variant = 'carousel' }) {
         {leavingIdx !== null && (
           <article
             key={`leaving-${leavingIdx}`}
+            data-version={CAROUSEL[leavingIdx].version}
             className={`featured is-leaving ${direction === 'forward' ? 'leave-to-left' : 'leave-to-right'}`}
             onAnimationEnd={handleExitComplete}
             aria-hidden="true"
@@ -333,6 +355,7 @@ function FeaturedCarousel({ variant = 'carousel' }) {
 
         <article
           key={`current-${currentIdx}`}
+          data-version={CAROUSEL[currentIdx].version}
           className={`featured ${direction === 'forward' ? 'enter-from-right' : 'enter-from-left'}`}
         >
           {renderSlide(CAROUSEL[currentIdx])}
@@ -416,19 +439,53 @@ function MetricsSide({ slide }) {
   );
 }
 
+function VideoMetricsSide({ slide }) {
+  return (
+    <>
+      <RealVideoSide slide={slide} />
+      <div className="featured-metrics featured-metrics--ghost" aria-hidden="true">
+        {slide.metrics.map((m, i) => (
+          <div className="metric" key={i}>
+            <div className="metric-val">{m.value}</div>
+            <div className="metric-lbl">{m.label}</div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function RealVideoSide({ slide }) {
+  const youtubeEmbed = getYoutubeEmbedUrl(slide.youtubeVideo);
+
   return (
     <div className="real-video-side">
-      <video
-        src={slide.realVideo}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="real-video-el"
-      />
+      {youtubeEmbed ? (
+        <iframe
+          src={youtubeEmbed}
+          title={slide.youtubeTitle || slide.title}
+          className="real-video-el real-video-frame"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      ) : (
+        <video
+          src={slide.realVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="real-video-el"
+        />
+      )}
     </div>
   );
+}
+
+function getYoutubeEmbedUrl(url) {
+  if (!url) return '';
+  const match = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/);
+  return match ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1` : '';
 }
 
 function VideoSide({ slide }) {
@@ -595,7 +652,6 @@ function Release({ r, liked, onLike, onOpen }) {
       <div className={`release-card${r.video ? ' release-card--with-video' : ''}`}>
         <div className="release-card-body">
           <div className="release-head">
-            <span className="release-version">{r.version}</span>
             <span className={chipClass}>{CAT_LABEL[r.type] || tone}</span>
             <span className="release-date">{r.date}</span>
             {r.badge && <span className="release-badge">{r.badge}</span>}
@@ -910,11 +966,11 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
       </div>
 
       {/* Video hero */}
-      {r.articleVideo && (
+      {(r.articleVideo || r.realVideo) && (
         <div className="article-video-hero">
           <div className="article-video-container">
             <video
-              src={r.articleVideo}
+              src={r.articleVideo || r.realVideo}
               controls
               playsInline
               preload="metadata"

@@ -101,7 +101,7 @@ function App() {
         />
       ) : (
         <>
-          {t.showFeatured && <Intro onJump={scrollToList} heroStyle={t.heroStyle} />}
+          {t.showFeatured && <Intro onJump={scrollToList} heroStyle={t.heroStyle} onOpen={setOpenArticle} />}
 
           <section className="shell section" ref={listRef}>
             <div className="section-head">

@@ -405,7 +405,37 @@ button { font: inherit; cursor: pointer; }
   height: 100%;
   min-height: 220px;
   object-fit: cover;
+  object-position: center center;
   display: block;
+  border-radius: var(--r-lg);
+}
+.real-video-frame {
+  border: 0;
+  background: #000;
+}
+.featured[data-version='v3.4'] .featured-side {
+  justify-content: center;
+}
+.featured[data-version='v3.4'] .real-video-side {
+  flex: 1;
+  align-self: center;
+  width: 100%;
+  max-width: 426px;
+  min-height: 0;
+}
+.featured[data-version='v3.4'] .real-video-el {
+  min-height: 0;
+}
+.featured[data-version='v3.3.0'] .real-video-side {
+  flex: 0 0 calc(100% - 122px);
+  align-self: center;
+  width: 100%;
+}
+.featured[data-version='v3.3.0'] .featured-side {
+  justify-content: center;
+}
+.featured[data-version='v3.3.0'] .featured-metrics--ghost {
+  display: none;
 }
 .featured-mock {
   background: rgba(255,255,255,0.08);
@@ -447,6 +477,10 @@ button { font: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+}
+.featured-metrics--ghost {
+  visibility: hidden;
+  pointer-events: none;
 }
 .metric {
   background: rgba(255,255,255,0.08);
@@ -1708,6 +1742,47 @@ button { font: inherit; cursor: pointer; }
 }
 .release-title.is-link:hover {
   color: var(--c-indigo);
+}
+
+/* Clickable title in featured carousel */
+.featured-title.is-link {
+  cursor: pointer;
+  transition: opacity 0.18s;
+}
+.featured-title.is-link:hover {
+  opacity: 0.82;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* "Leer artículo" button inside carousel slides */
+.featured-read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 20px;
+  padding: 7px 15px 7px 13px;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: background 0.18s, transform 0.18s;
+}
+.featured-read-more:hover {
+  background: rgba(255,255,255,0.24);
+  transform: translateX(3px);
+}
+.featured-read-more svg {
+  flex-shrink: 0;
+  transition: transform 0.18s;
+}
+.featured-read-more:hover svg {
+  transform: translateX(2px);
 }
 
 /* Breadcrumb nav */
