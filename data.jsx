@@ -50,6 +50,17 @@ const FEATURED = {
 
 const RELEASES = [
   {
+    version: 'v3.4.1',
+    date: '14 may 2026',
+    dateShort: 'Jue · 14',
+    type: 'ai',
+    status: 'stable',
+    title: 'Encuentra la cita exacta, no solo una respuesta',
+    deck: 'Louis acelera la investigación y mejora la trazabilidad, pero toda respuesta debe ser revisada por el profesional responsable antes de ser usada en un documento, concepto o comunicación con clientes.',
+    video: 'data/video/1.mov',
+    author: 'Equipo IA',
+  },
+  {
     version: 'v3.3.2',
     date: '06 may 2026',
     dateShort: 'Mar · 06',
@@ -342,15 +353,16 @@ const CAROUSEL = [
   {
     version: 'v3.1.0', type: 'feat', date: '28 mar 2026',
     status: 'Estable',
-    title: 'Vista comparativa de sentencias en paralelo',
+    title: 'Encuentra la cita exacta, no solo una respuesta',
     deck:
-      'Compara hasta cuatro sentencias a la vez, con resaltado automático de diferencias en fundamentos de derecho y fallo, y exportación a informe para cliente.',
+      'Louis acelera la investigación y mejora la trazabilidad, pero toda respuesta debe ser revisada por el profesional responsable antes de ser usada en un documento, concepto o comunicación con clientes.',
     bullets: [
       'Hasta 4 sentencias en columnas paralelas.',
       'Diff jurídico: hechos, fundamentos y fallo destacados.',
       'Compartir como informe a clientes con enlace.',
     ],
     author: 'Andrea Soler', role: 'Producto', initials: 'AS',
+    realVideo: 'data/video/1.mov',
     metrics: [
       { value: '4',    label: 'sentencias en paralelo' },
       { value: '×3',   label: 'velocidad de comparación' },

@@ -37,6 +37,8 @@
   --f-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
 
   --container: 1180px;
+  --carousel-duration: 0.35s;
+  --carousel-ease: ease;
 }
 
 [data-theme='dark'] {
@@ -386,6 +388,25 @@ button { font: inherit; cursor: pointer; }
   gap: 18px;
   border-left: 1px solid rgba(255,255,255,0.12);
 }
+.featured-side:has(.real-video-side) {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0 var(--r-xl) var(--r-xl) 0;
+}
+.real-video-side {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+}
+.real-video-el {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
 .featured-mock {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.15);
@@ -651,6 +672,35 @@ button { font: inherit; cursor: pointer; }
   display: flex; flex-direction: column;
   gap: 12px;
   transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+.release-card--with-video {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.release-card--with-video .release-card-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex; flex-direction: column;
+  gap: 12px;
+  padding: 24px 28px;
+}
+.release-video-side {
+  flex: 0 0 42%;
+  max-width: 42%;
+  background: #000;
+  display: flex;
+  align-items: stretch;
+}
+.release-video {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
 }
 .release-card:hover {
   border-color: color-mix(in oklab, var(--c-indigo) 50%, var(--c-card-border));
@@ -1105,19 +1155,36 @@ button { font: inherit; cursor: pointer; }
   overflow: hidden;
 }
 .featured-carousel:focus { outline: none; }
+.featured-carousel .featured-stage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
 .featured-carousel .featured {
+  grid-area: 1 / 1;
   margin-top: 0;
-  animation: slideInFromRight 0.35s ease;
+  width: 100%;
+}
+.featured-carousel .featured.enter-from-right {
+  animation: slideInFromRight var(--carousel-duration) var(--carousel-ease) both;
 }
 .featured-carousel .featured.enter-from-left {
-  animation: slideInFromLeft 0.35s ease;
+  animation: slideInFromLeft var(--carousel-duration) var(--carousel-ease) both;
 }
-.featured-carousel .featured.is-leaving {
-  animation: slideOutToLeft 0.32s ease forwards;
+.featured-carousel .featured.is-leaving.leave-to-left {
+  animation: slideOutToLeft var(--carousel-duration) var(--carousel-ease) forwards;
   pointer-events: none;
 }
 .featured-carousel .featured.is-leaving.leave-to-right {
-  animation: slideOutToRight 0.32s ease forwards;
+  animation: slideOutToRight var(--carousel-duration) var(--carousel-ease) forwards;
+  pointer-events: none;
+}
+.featured-carousel .featured:not(.is-leaving) {
+  z-index: 2;
+}
+.featured-carousel .featured.is-leaving {
+  z-index: 3;
 }
 @keyframes slideInFromRight {
   from { opacity: 0; transform: translateX(100%); }
@@ -1129,11 +1196,17 @@ button { font: inherit; cursor: pointer; }
 }
 @keyframes slideOutToLeft {
   from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(-100%); }
+  to   { opacity: 1; transform: translateX(-100%); }
 }
 @keyframes slideOutToRight {
   from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-carousel .featured,
+  .featured-carousel .featured.is-leaving {
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Nav buttons */
@@ -1511,11 +1584,6 @@ button { font: inherit; cursor: pointer; }
 /* Active */
 .c3d-card.is-active {
   cursor: default;
-  box-shadow:
-    0 0 0 1px rgba(var(--g),.28),
-    0 10px 36px rgba(var(--g),.35),
-    0 28px 72px rgba(var(--g),.2),
-    0 4px 14px rgba(0,0,0,.5);
 }
 
 /* ── Override .featured inside the card ─────────────────────── */

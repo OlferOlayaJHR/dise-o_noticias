@@ -195,7 +195,7 @@ function Carousel3D() {
                     </div>
                   </div>
                   <div className="featured-side">
-                    <MetricsSide slide={s} />
+                    {s.realVideo ? <RealVideoSide slide={s} /> : <MetricsSide slide={s} />}
                   </div>
                 </article>
               </div>
@@ -240,43 +240,37 @@ function Carousel3D() {
 function FeaturedCarousel({ variant = 'carousel' }) {
   if (variant === '3d') return <Carousel3D />;
 
-  const [idx, setIdx] = useState(0);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [leavingIdx, setLeavingIdx] = useState(null);
   const [paused, setPaused] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
-  const [version, setVersion] = useState(0);
   const [direction, setDirection] = useState('forward');
-  const nextIdx = useRef(0);
   const n = CAROUSEL.length;
+  const isTransitioning = leavingIdx !== null;
 
   const go = (delta) => {
-    if (isLeaving) return;
+    if (isTransitioning) return;
     setDirection(delta > 0 ? 'forward' : 'backward');
-    nextIdx.current = (idx + delta + n) % n;
-    setIsLeaving(true);
+    setLeavingIdx(currentIdx);
+    setCurrentIdx((currentIdx + delta + n) % n);
   };
   const goTo = (i) => {
-    if (isLeaving || i === idx) return;
-    setDirection(i > idx ? 'forward' : 'backward');
-    nextIdx.current = i;
-    setIsLeaving(true);
+    if (isTransitioning || i === currentIdx) return;
+    setDirection(i > currentIdx ? 'forward' : 'backward');
+    setLeavingIdx(currentIdx);
+    setCurrentIdx(i);
   };
 
-  useEffect(() => {
-    if (!isLeaving) return;
-    const t = setTimeout(() => {
-      setIdx(nextIdx.current);
-      setVersion(v => v + 1);
-      setIsLeaving(false);
-    }, 320);
-    return () => clearTimeout(t);
-  }, [isLeaving]);
+  const handleExitComplete = (e) => {
+    if (e.target !== e.currentTarget) return;
+    setLeavingIdx(null);
+  };
 
   // Auto-advance every 7s; pause on hover or during exit transition
   useEffect(() => {
-    if (paused || isLeaving) return;
+    if (paused || isTransitioning) return;
     const id = setInterval(() => { go(1); }, 7000);
     return () => clearInterval(id);
-  }, [paused, isLeaving, idx, n]);
+  }, [paused, isTransitioning, currentIdx, n]);
 
   // Keyboard nav when carousel is focused
   const ref = useRef(null);
@@ -285,8 +279,35 @@ function FeaturedCarousel({ variant = 'carousel' }) {
     if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
   };
 
-  const s = CAROUSEL[idx];
+  const renderSlide = (s) => (
+    <>
+      <div className="featured-body">
+        <div className="featured-meta">
+          <span className="version-chip">{s.version}</span>
+          <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
+          <span className="featured-status">{s.status}</span>
+          <span className="featured-date">{s.date}</span>
+        </div>
+        <h2 className="featured-title">{s.title}</h2>
+        <p className="featured-deck">{s.deck}</p>
+        <ul className="featured-bullets">
+          {s.bullets.map((b, i) => <li key={i}>{b}</li>)}
+        </ul>
+        <div className="featured-author">
+          <span className="featured-avatar">{s.initials}</span>
+          <span><b>{s.author}</b>{' \u00b7 '}{s.role}</span>
+        </div>
+      </div>
 
+      <div className="featured-side">
+        {s.realVideo
+          ? <RealVideoSide slide={s} />
+          : variant === 'video'
+            ? <VideoSide slide={s} />
+            : <MetricsSide slide={s} />}
+      </div>
+    </>
+  );
   return (
     <div
       ref={ref}
@@ -298,43 +319,32 @@ function FeaturedCarousel({ variant = 'carousel' }) {
       role="region"
       aria-label="Releases destacados"
     >
-      <article
-        key={version}
-        className={`featured${isLeaving
-          ? ` is-leaving${direction === 'backward' ? ' leave-to-right' : ''}`
-          : direction === 'backward' ? ' enter-from-left' : ''}`}
-      >
-        <div className="featured-body">
-          <div className="featured-meta">
-            <span className="version-chip">{s.version}</span>
-            <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
-            <span className="featured-status">{s.status}</span>
-            <span className="featured-date">{s.date}</span>
-          </div>
-          <h2 className="featured-title">{s.title}</h2>
-          <p className="featured-deck">{s.deck}</p>
-          <ul className="featured-bullets">
-            {s.bullets.map((b, i) => <li key={i}>{b}</li>)}
-          </ul>
-          <div className="featured-author">
-            <span className="featured-avatar">{s.initials}</span>
-            <span><b>{s.author}</b> · {s.role}</span>
-          </div>
-        </div>
+      <div className="featured-stage">
+        {leavingIdx !== null && (
+          <article
+            key={`leaving-${leavingIdx}`}
+            className={`featured is-leaving ${direction === 'forward' ? 'leave-to-left' : 'leave-to-right'}`}
+            onAnimationEnd={handleExitComplete}
+            aria-hidden="true"
+          >
+            {renderSlide(CAROUSEL[leavingIdx])}
+          </article>
+        )}
 
-        <div className="featured-side">
-          {variant === 'video'
-            ? <VideoSide slide={s} />
-            : <MetricsSide slide={s} />}
-        </div>
+        <article
+          key={`current-${currentIdx}`}
+          className={`featured ${direction === 'forward' ? 'enter-from-right' : 'enter-from-left'}`}
+        >
+          {renderSlide(CAROUSEL[currentIdx])}
 
-        <button className="carousel-nav prev" onClick={() => go(-1)} aria-label="Anterior">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <button className="carousel-nav next" onClick={() => go(1)} aria-label="Siguiente">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-      </article>
+          <button className="carousel-nav prev" onClick={() => go(-1)} aria-label="Anterior">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button className="carousel-nav next" onClick={() => go(1)} aria-label="Siguiente">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </article>
+      </div>
 
       <div className="carousel-footer">
         <div className="carousel-dots" role="tablist">
@@ -342,8 +352,8 @@ function FeaturedCarousel({ variant = 'carousel' }) {
             <button
               key={c.version}
               role="tab"
-              aria-selected={i === idx}
-              className={`carousel-dot ${i === idx ? 'is-active' : ''}`}
+              aria-selected={i === currentIdx}
+              className={`carousel-dot ${i === currentIdx ? 'is-active' : ''}`}
               onClick={() => goTo(i)}
               aria-label={`${i + 1} de ${n}: ${c.title}`}
             >
@@ -354,12 +364,12 @@ function FeaturedCarousel({ variant = 'carousel' }) {
         </div>
         <div className="carousel-progress" aria-hidden="true">
           <div
-            key={idx + (paused ? '-p' : '')}
+            key={currentIdx + (paused ? '-p' : '')}
             className={`carousel-progress-fill ${paused ? 'is-paused' : ''}`}
           />
         </div>
         <div className="carousel-count">
-          <span className="carousel-count-num">{String(idx + 1).padStart(2, '0')}</span>
+          <span className="carousel-count-num">{String(currentIdx + 1).padStart(2, '0')}</span>
           <span className="carousel-count-sep">/</span>
           <span className="carousel-count-tot">{String(n).padStart(2, '0')}</span>
         </div>
@@ -403,6 +413,20 @@ function MetricsSide({ slide }) {
         ))}
       </div>
     </>
+  );
+}
+
+function RealVideoSide({ slide }) {
+  return (
+    <div className="real-video-side">
+      <video
+        src={slide.realVideo}
+        controls
+        playsInline
+        preload="metadata"
+        className="real-video-el"
+      />
+    </div>
   );
 }
 
@@ -567,43 +591,56 @@ function Release({ r, liked, onLike }) {
   return (
     <article className="release" data-type={r.type}>
       <div className="release-dot" aria-hidden="true"></div>
-      <div className="release-card">
-        <div className="release-head">
-          <span className="release-version">{r.version}</span>
-          <span className={chipClass}>{CAT_LABEL[r.type] || tone}</span>
-          <span className="release-date">{r.date}</span>
-          {r.badge && <span className="release-badge">{r.badge}</span>}
-        </div>
-        <h3 className="release-title">{r.title}</h3>
-        <p className="release-deck">{r.deck}</p>
-        {r.bullets && (
-          <ul className="release-bullets">
-            {r.bullets.map((b, i) => <li key={i}>{b}</li>)}
-          </ul>
-        )}
-        <div className="release-foot">
-          {r.author && (
-            <span className="release-author">
-              <span className="author-avatar">{r.author.split(' ').map(w => w[0]).slice(0,2).join('')}</span>
-              {r.author}
-            </span>
+      <div className={`release-card${r.video ? ' release-card--with-video' : ''}`}>
+        <div className="release-card-body">
+          <div className="release-head">
+            <span className="release-version">{r.version}</span>
+            <span className={chipClass}>{CAT_LABEL[r.type] || tone}</span>
+            <span className="release-date">{r.date}</span>
+            {r.badge && <span className="release-badge">{r.badge}</span>}
+          </div>
+          <h3 className="release-title">{r.title}</h3>
+          <p className="release-deck">{r.deck}</p>
+          {r.bullets && (
+            <ul className="release-bullets">
+              {r.bullets.map((b, i) => <li key={i}>{b}</li>)}
+            </ul>
           )}
-          <div className="release-foot-actions">
-            <button
-              className={`foot-btn ${liked ? 'is-on' : ''}`}
-              onClick={() => onLike(r.version)}
-              aria-label="Me gusta"
-            >
-              <Icon.heart /> {liked ? '¡Gracias!' : 'Útil'}
-            </button>
-            <button className="foot-btn" aria-label="Copiar enlace">
-              <Icon.copy /> Copiar
-            </button>
-            <button className="foot-btn" aria-label="Compartir">
-              <Icon.share /> Compartir
-            </button>
+          <div className="release-foot">
+            {r.author && (
+              <span className="release-author">
+                <span className="author-avatar">{r.author.split(' ').map(w => w[0]).slice(0,2).join('')}</span>
+                {r.author}
+              </span>
+            )}
+            <div className="release-foot-actions">
+              <button
+                className={`foot-btn ${liked ? 'is-on' : ''}`}
+                onClick={() => onLike(r.version)}
+                aria-label="Me gusta"
+              >
+                <Icon.heart /> {liked ? '¡Gracias!' : 'Útil'}
+              </button>
+              <button className="foot-btn" aria-label="Copiar enlace">
+                <Icon.copy /> Copiar
+              </button>
+              <button className="foot-btn" aria-label="Compartir">
+                <Icon.share /> Compartir
+              </button>
+            </div>
           </div>
         </div>
+        {r.video && (
+          <div className="release-video-side">
+            <video
+              src={r.video}
+              controls
+              playsInline
+              preload="metadata"
+              className="release-video"
+            />
+          </div>
+        )}
       </div>
     </article>
   );
