@@ -57,7 +57,6 @@ const RELEASES = [
     status: 'stable',
     title: 'Encuentra la cita exacta, no solo una respuesta',
     deck: 'Louis acelera la investigación y mejora la trazabilidad, pero toda respuesta debe ser revisada por el profesional responsable antes de ser usada en un documento, concepto o comunicación con clientes.',
-    video: 'data/video/1.mov',
     author: 'Equipo IA',
   },
   {
