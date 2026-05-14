@@ -421,9 +421,10 @@ function RealVideoSide({ slide }) {
     <div className="real-video-side">
       <video
         src={slide.realVideo}
-        controls
+        autoPlay
+        muted
+        loop
         playsInline
-        preload="metadata"
         className="real-video-el"
       />
     </div>

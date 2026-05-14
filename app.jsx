@@ -90,15 +90,7 @@ function App() {
     <>
       <Topbar />
       <Header />
-      {t.showStatus && <StatusStrip />}
-
       {t.showFeatured && <Intro onJump={scrollToList} heroStyle={t.heroStyle} />}
-
-      <Filters
-        active={activeCat} setActive={setActiveCat}
-        counts={counts}
-        search={search} setSearch={setSearch}
-      />
 
       <section className="shell section" ref={listRef}>
         <div className="section-head">
@@ -141,8 +133,7 @@ function App() {
         </div>
       </section>
 
-      <Roadmap />
-      <Subscribe />
+      {/* <Roadmap /> */}
       <Footer />
 
       <button
