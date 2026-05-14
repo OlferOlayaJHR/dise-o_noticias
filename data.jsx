@@ -217,16 +217,23 @@ const STATUS = {
 const CAROUSEL = [
   {
     version: 'v3.4', type: 'feat', date: '13 may 2026',
+    label: 'Función nueva',
     status: 'Disponible para todos',
     title: 'Análisis multidocumento y el nuevo modelo Louis Reason',
     deck:
-      'Sube hasta 200 documentos a la vez y deja que Louis cruce hechos, citas y precedentes entre todos ellos. Estrenamos además un nuevo modelo de razonamiento jurídico, Louis Reason.',
+      'Sube hasta 200 documentos a la vez y deja que Louis cruce hechos, citas y precedentes entre todos ellos. Estrenamos además un nuevo modelo de razonamiento jurídico, Louis Reason, entrenado con un millón de sentencias verificadas.',
     bullets: [
-      'Análisis simultáneo de hasta 200 documentos (PDF, DOCX, OCR).',
-      'Louis Reason: razonamiento paso a paso con citación trazable.',
-      'Mapa visual de relaciones entre documentos y partes.',
+      'Análisis simultáneo de hasta 200 documentos (PDF, DOCX, OCR de escaneos).',
+      'Nuevo modelo Louis Reason: razonamiento paso a paso con citación trazable.',
+      'Mapa visual de relaciones entre documentos y partes implicadas.',
+      'Exportación a expediente jurídico estructurado en un clic.',
     ],
     author: 'Marta Espósito', role: 'Product · Plataforma', initials: 'ME',
+    mock: {
+      primary: 'Analizando · 184 documentos',
+      primaryMeta: '2,7s',
+      secondary: '23 citas cruzadas encontradas',
+    },
     metrics: [
       { value: '×8',    label: 'más documentos por sesión' },
       { value: '−42%',  label: 'tiempo medio de análisis' },

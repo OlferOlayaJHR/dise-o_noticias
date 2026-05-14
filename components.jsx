@@ -118,7 +118,7 @@ function Intro({ onJump, heroStyle }) {
 function Carousel3D() {
   const n = CAROUSEL.length;
   const ANGLE = 360 / n;
-  const RADIUS = 490;
+  const RADIUS = 500;
 
   const [idx, setIdx] = useState(0);
   const [rotation, setRotation] = useState(0);
@@ -165,41 +165,39 @@ function Carousel3D() {
         >
           {CAROUSEL.map((s, i) => {
             const isActive = i === idx;
-            let diff = ((i - idx) * ANGLE % 360 + 540) % 360 - 180;
+            const diff = ((i - idx) * ANGLE % 360 + 540) % 360 - 180;
             const isBehind = Math.abs(diff) > 100;
             return (
               <div
                 key={s.version}
-                className={`c3d-card${isActive ? ' is-active' : ''}${isBehind ? ' is-behind' : ''}`}
+                data-type={s.type}
+                className={`c3d-card${isActive ? ' is-active' : ' is-hidden'}${isBehind ? ' is-behind' : ''}`}
                 style={{ transform: `rotateY(${i * ANGLE}deg) translateZ(${RADIUS}px)` }}
                 onClick={() => !isActive && goTo(i)}
-                aria-hidden={isBehind}
+                aria-hidden={!isActive}
               >
-                <div className={`c3d-accent c3d-accent--${s.type}`} />
-                <div className="c3d-card-inner">
-                  <div className="c3d-meta">
-                    <span className="version-chip">{s.version}</span>
-                    <span className={`chip chip-${s.type}`}>{CAT_LABEL[s.type]}</span>
-                    <span className="c3d-date">{s.date}</span>
+                <article className="featured">
+                  <div className="featured-body">
+                    <div className="featured-meta">
+                      <span className="version-chip">{s.version}</span>
+                      <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
+                      <span className="featured-status">{s.status}</span>
+                      <span className="featured-date">{s.date}</span>
+                    </div>
+                    <h2 className="featured-title">{s.title}</h2>
+                    <p className="featured-deck">{s.deck}</p>
+                    <ul className="featured-bullets">
+                      {s.bullets.map((b, j) => <li key={j}>{b}</li>)}
+                    </ul>
+                    <div className="featured-author">
+                      <span className="featured-avatar">{s.initials}</span>
+                      <span><b>{s.author}</b> · {s.role}</span>
+                    </div>
                   </div>
-                  <h3 className="c3d-title">{s.title}</h3>
-                  <p className="c3d-deck">{s.deck}</p>
-                  <div className="c3d-metrics">
-                    {s.metrics.slice(0, 3).map((m, j) => (
-                      <div className="c3d-metric" key={j}>
-                        <div className="c3d-metric-val">{m.value}</div>
-                        <div className="c3d-metric-lbl">{m.label}</div>
-                      </div>
-                    ))}
+                  <div className="featured-side">
+                    <MetricsSide slide={s} />
                   </div>
-                  <div className="c3d-author">
-                    <span className="c3d-avatar">{s.initials}</span>
-                    <span className="c3d-author-info">
-                      <b>{s.author}</b>
-                      <span>{s.role}</span>
-                    </span>
-                  </div>
-                </div>
+                </article>
               </div>
             );
           })}
@@ -210,24 +208,29 @@ function Carousel3D() {
         <button className="c3d-btn" onClick={() => go(-1)} aria-label="Anterior">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <div className="carousel-dots" role="tablist">
+        <div className="c3d-pips" role="tablist">
           {CAROUSEL.map((c, i) => (
             <button
               key={c.version}
               role="tab"
               aria-selected={i === idx}
-              className={`carousel-dot ${i === idx ? 'is-active' : ''}`}
+              className={`c3d-pip${i === idx ? ' is-active' : ''}`}
               onClick={() => goTo(i)}
+              title={c.title}
               aria-label={`${i + 1} de ${n}: ${c.title}`}
-            >
-              <span className="dot-num">{String(i + 1).padStart(2, '0')}</span>
-              <span className="dot-label">{c.version}</span>
-            </button>
+            />
           ))}
         </div>
         <button className="c3d-btn" onClick={() => go(1)} aria-label="Siguiente">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>
         </button>
+      </div>
+
+      <div className="c3d-progress-bar">
+        <div
+          key={`${idx}-${paused}`}
+          className={`c3d-progress-fill${paused ? ' paused' : ''}`}
+        />
       </div>
     </div>
   );
@@ -239,17 +242,41 @@ function FeaturedCarousel({ variant = 'carousel' }) {
 
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [direction, setDirection] = useState('forward');
+  const nextIdx = useRef(0);
   const n = CAROUSEL.length;
 
-  const go = (delta) => setIdx(i => (i + delta + n) % n);
-  const goTo = (i) => setIdx(i);
+  const go = (delta) => {
+    if (isLeaving) return;
+    setDirection(delta > 0 ? 'forward' : 'backward');
+    nextIdx.current = (idx + delta + n) % n;
+    setIsLeaving(true);
+  };
+  const goTo = (i) => {
+    if (isLeaving || i === idx) return;
+    setDirection(i > idx ? 'forward' : 'backward');
+    nextIdx.current = i;
+    setIsLeaving(true);
+  };
 
-  // Auto-advance every 7s; pause on hover
   useEffect(() => {
-    if (paused) return;
-    const id = setInterval(() => setIdx(i => (i + 1) % n), 7000);
+    if (!isLeaving) return;
+    const t = setTimeout(() => {
+      setIdx(nextIdx.current);
+      setVersion(v => v + 1);
+      setIsLeaving(false);
+    }, 320);
+    return () => clearTimeout(t);
+  }, [isLeaving]);
+
+  // Auto-advance every 7s; pause on hover or during exit transition
+  useEffect(() => {
+    if (paused || isLeaving) return;
+    const id = setInterval(() => { go(1); }, 7000);
     return () => clearInterval(id);
-  }, [paused, n]);
+  }, [paused, isLeaving, idx, n]);
 
   // Keyboard nav when carousel is focused
   const ref = useRef(null);
@@ -271,11 +298,16 @@ function FeaturedCarousel({ variant = 'carousel' }) {
       role="region"
       aria-label="Releases destacados"
     >
-      <article className="featured" key={s.version}>
+      <article
+        key={version}
+        className={`featured${isLeaving
+          ? ` is-leaving${direction === 'backward' ? ' leave-to-right' : ''}`
+          : direction === 'backward' ? ' enter-from-left' : ''}`}
+      >
         <div className="featured-body">
           <div className="featured-meta">
             <span className="version-chip">{s.version}</span>
-            <span className={`chip chip-${s.type}`}>{CAT_LABEL[s.type]}</span>
+            <span className={`chip chip-${s.type}`}>{s.label || CAT_LABEL[s.type]}</span>
             <span className="featured-status">{s.status}</span>
             <span className="featured-date">{s.date}</span>
           </div>
@@ -337,6 +369,7 @@ function FeaturedCarousel({ variant = 'carousel' }) {
 }
 
 function MetricsSide({ slide }) {
+  const mock = slide.mock || {};
   return (
     <>
       <div className="featured-mock" aria-hidden="true">
@@ -348,15 +381,15 @@ function MetricsSide({ slide }) {
         </div>
         <div className="mock-tile">
           <span className="mock-tile-dot" style={{background:'#4CD380'}}></span>
-          <span>{slide.version} · {slide.type === 'feat' || slide.type === 'ai' ? 'En producción' : 'Rolling out'}</span>
-          <span style={{marginLeft:'auto', opacity:0.7}}>{slide.date.split(' ').slice(0,2).join(' ')}</span>
+          <span>{mock.primary || `${slide.version} · ${slide.type === 'feat' || slide.type === 'ai' ? 'En producción' : 'Rolling out'}`}</span>
+          <span style={{marginLeft:'auto', opacity:0.7}}>{mock.primaryMeta || slide.date.split(' ').slice(0,2).join(' ')}</span>
         </div>
         <div className="mock-line long"></div>
         <div className="mock-line mid"></div>
         <div className="mock-line short"></div>
         <div className="mock-tile" style={{marginTop: 4}}>
           <span className="mock-tile-dot" style={{background:'#B7B3FF'}}></span>
-          <span>{slide.bullets[0]?.split('.')[0]}</span>
+          <span>{mock.secondary || slide.bullets[0]?.split('.')[0]}</span>
         </div>
         <div className="mock-line mid bright"></div>
         <div className="mock-line short"></div>
