@@ -297,7 +297,6 @@ const CAROUSEL = [
     author: 'Pablo Ríos', role: 'Integraciones', initials: 'PR',
     youtubeVideo: 'https://www.youtube.com/watch?v=YmQ7jRgf4f0',
     youtubeTitle: 'Video destacado de integraciones Louis',
-    videoPlacement: 'mock',
     metrics: [
       { value: '3',     label: 'plataformas activas' },
       { value: '1-clic',label: 'autenticación OAuth' },
@@ -327,6 +326,8 @@ const CAROUSEL = [
       'Modo audiencia offline con sincronización diferida.',
     ],
     author: 'Núria Capdevila', role: 'Móvil', initials: 'NC',
+    youtubeVideo: 'https://www.youtube.com/watch?v=UxbULt_hCdA',
+    youtubeTitle: 'Video destacado de Louis Reason',
     metrics: [
       { value: '2',    label: 'plataformas nativas' },
       { value: '4',    label: 'idiomas en dictado' },
@@ -355,6 +356,8 @@ const CAROUSEL = [
       'Edición compartida y versiones a nivel de despacho.',
     ],
     author: 'Diego Ramírez', role: 'Equipo IA', initials: 'DR',
+    youtubeVideo: 'https://www.youtube.com/watch?v=UxbULt_hCdA',
+    youtubeTitle: 'Video destacado de Louis Reason',
     metrics: [
       { value: '10',   label: 'plantillas verificadas' },
       { value: '3',    label: 'despachos co-autores' },
@@ -384,7 +387,8 @@ const CAROUSEL = [
       'Compartir como informe a clientes con enlace.',
     ],
     author: 'Andrea Soler', role: 'Producto', initials: 'AS',
-    realVideo: 'data/video/1.mov',
+    youtubeVideo: 'https://youtu.be/4Yy4r0_gBII',
+    youtubeTitle: 'Video destacado de cita exacta Louis',
     metrics: [
       { value: '4',    label: 'sentencias en paralelo' },
       { value: '×3',   label: 'velocidad de comparación' },

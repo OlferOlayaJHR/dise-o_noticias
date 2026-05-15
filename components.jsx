@@ -203,11 +203,7 @@ function Carousel3D({ onOpen }) {
                     )}
                   </div>
                   <div className="featured-side">
-                    {s.youtubeVideo && s.videoPlacement === 'mock'
-                      ? <VideoMetricsSide slide={s} />
-                      : s.realVideo || s.youtubeVideo
-                        ? <RealVideoSide slide={s} />
-                        : <MetricsSide slide={s} />}
+                    {s.realVideo || s.youtubeVideo ? <RealVideoSide slide={s} /> : <MetricsSide slide={s} />}
                   </div>
                 </article>
               </div>
@@ -319,10 +315,8 @@ function FeaturedCarousel({ variant = 'carousel', onOpen }) {
       </div>
 
       <div className="featured-side">
-        {s.youtubeVideo && s.videoPlacement === 'mock'
-          ? <VideoMetricsSide slide={s} />
-          : s.realVideo || s.youtubeVideo
-            ? <RealVideoSide slide={s} />
+        {s.realVideo || s.youtubeVideo
+          ? <RealVideoSide slide={s} />
           : variant === 'video'
             ? <VideoSide slide={s} />
             : <MetricsSide slide={s} />}
@@ -426,30 +420,6 @@ function MetricsSide({ slide }) {
         </div>
         <div className="mock-line mid bright"></div>
         <div className="mock-line short"></div>
-      </div>
-      <div className="featured-metrics">
-        {slide.metrics.map((m, i) => (
-          <div className="metric" key={i}>
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function VideoMetricsSide({ slide }) {
-  return (
-    <>
-      <RealVideoSide slide={slide} />
-      <div className="featured-metrics featured-metrics--ghost" aria-hidden="true">
-        {slide.metrics.map((m, i) => (
-          <div className="metric" key={i}>
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </div>
-        ))}
       </div>
     </>
   );
@@ -654,7 +624,6 @@ function Release({ r, liked, onLike, onOpen }) {
           <div className="release-head">
             <span className={chipClass}>{CAT_LABEL[r.type] || tone}</span>
             <span className="release-date">{r.date}</span>
-            {r.badge && <span className="release-badge">{r.badge}</span>}
           </div>
           <h3
             className={`release-title${onOpen ? ' is-link' : ''}`}
@@ -947,7 +916,6 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
         <div className="article-header-inner">
           <div className="article-meta-row">
             <span className={`chip chip-${r.type}`}>{CAT_LABEL[r.type]}</span>
-            <span className="article-version">{r.version}</span>
             <span className="article-date-meta">{r.date}</span>
           </div>
           <h1 className="article-title">{r.title}</h1>
@@ -1050,7 +1018,6 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
                 <button key={rel.version} className="article-related-card" onClick={() => onOpen(rel)}>
                   <div className="article-related-card-meta">
                     <span className={`chip chip-${rel.type}`}>{CAT_LABEL[rel.type]}</span>
-                    <span className="article-version">{rel.version}</span>
                   </div>
                   <div className="article-related-card-title">{rel.title}</div>
                   <div className="article-related-card-date">{rel.date}</div>

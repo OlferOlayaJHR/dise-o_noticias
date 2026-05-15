@@ -402,6 +402,7 @@ button { font: inherit; cursor: pointer; }
   padding: 36px;
   display: flex; flex-direction: column;
   gap: 18px;
+  justify-content: center;
   border-left: 1px solid rgba(255,255,255,0.12);
 }
 .real-video-side {
@@ -416,7 +417,7 @@ button { font: inherit; cursor: pointer; }
 .real-video-el {
   width: 100%;
   height: 100%;
-  min-height: 220px;
+  min-height: 0;
   object-fit: cover;
   object-position: center center;
   display: block;
@@ -426,29 +427,13 @@ button { font: inherit; cursor: pointer; }
   border: 0;
   background: #000;
 }
-.featured[data-version='v3.4'] .featured-side {
-  justify-content: center;
-}
-.featured[data-version='v3.4'] .real-video-side {
+.featured-side > .real-video-side,
+.featured-side > .featured-mock {
   flex: 1;
   align-self: center;
   width: 100%;
   max-width: 426px;
   min-height: 0;
-}
-.featured[data-version='v3.4'] .real-video-el {
-  min-height: 0;
-}
-.featured[data-version='v3.3.0'] .real-video-side {
-  flex: 0 0 calc(100% - 122px);
-  align-self: center;
-  width: 100%;
-}
-.featured[data-version='v3.3.0'] .featured-side {
-  justify-content: center;
-}
-.featured[data-version='v3.3.0'] .featured-metrics--ghost {
-  display: none;
 }
 .featured-mock {
   background: rgba(255,255,255,0.08);
@@ -490,10 +475,6 @@ button { font: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-}
-.featured-metrics--ghost {
-  visibility: hidden;
-  pointer-events: none;
 }
 .metric {
   background: rgba(255,255,255,0.08);
@@ -3062,7 +3043,6 @@ const CAROUSEL = [
     author: 'Pablo Ríos', role: 'Integraciones', initials: 'PR',
     youtubeVideo: 'https://www.youtube.com/watch?v=YmQ7jRgf4f0',
     youtubeTitle: 'Video destacado de integraciones Louis',
-    videoPlacement: 'mock',
     metrics: [
       { value: '3',     label: 'plataformas activas' },
       { value: '1-clic',label: 'autenticación OAuth' },
@@ -3092,6 +3072,8 @@ const CAROUSEL = [
       'Modo audiencia offline con sincronización diferida.',
     ],
     author: 'Núria Capdevila', role: 'Móvil', initials: 'NC',
+    youtubeVideo: 'https://www.youtube.com/watch?v=UxbULt_hCdA',
+    youtubeTitle: 'Video destacado de Louis Reason',
     metrics: [
       { value: '2',    label: 'plataformas nativas' },
       { value: '4',    label: 'idiomas en dictado' },
@@ -3120,6 +3102,8 @@ const CAROUSEL = [
       'Edición compartida y versiones a nivel de despacho.',
     ],
     author: 'Diego Ramírez', role: 'Equipo IA', initials: 'DR',
+    youtubeVideo: 'https://www.youtube.com/watch?v=UxbULt_hCdA',
+    youtubeTitle: 'Video destacado de Louis Reason',
     metrics: [
       { value: '10',   label: 'plantillas verificadas' },
       { value: '3',    label: 'despachos co-autores' },
@@ -3149,7 +3133,8 @@ const CAROUSEL = [
       'Compartir como informe a clientes con enlace.',
     ],
     author: 'Andrea Soler', role: 'Producto', initials: 'AS',
-    realVideo: 'data/video/1.mov',
+    youtubeVideo: 'https://youtu.be/4Yy4r0_gBII',
+    youtubeTitle: 'Video destacado de cita exacta Louis',
     metrics: [
       { value: '4',    label: 'sentencias en paralelo' },
       { value: '×3',   label: 'velocidad de comparación' },
@@ -3379,11 +3364,7 @@ function Carousel3D({ onOpen }) {
                     )}
                   </div>
                   <div className="featured-side">
-                    {s.youtubeVideo && s.videoPlacement === 'mock'
-                      ? <VideoMetricsSide slide={s} />
-                      : s.realVideo || s.youtubeVideo
-                        ? <RealVideoSide slide={s} />
-                        : <MetricsSide slide={s} />}
+                    {s.realVideo || s.youtubeVideo ? <RealVideoSide slide={s} /> : <MetricsSide slide={s} />}
                   </div>
                 </article>
               </div>
@@ -3495,10 +3476,8 @@ function FeaturedCarousel({ variant = 'carousel', onOpen }) {
       </div>
 
       <div className="featured-side">
-        {s.youtubeVideo && s.videoPlacement === 'mock'
-          ? <VideoMetricsSide slide={s} />
-          : s.realVideo || s.youtubeVideo
-            ? <RealVideoSide slide={s} />
+        {s.realVideo || s.youtubeVideo
+          ? <RealVideoSide slide={s} />
           : variant === 'video'
             ? <VideoSide slide={s} />
             : <MetricsSide slide={s} />}
@@ -3602,30 +3581,6 @@ function MetricsSide({ slide }) {
         </div>
         <div className="mock-line mid bright"></div>
         <div className="mock-line short"></div>
-      </div>
-      <div className="featured-metrics">
-        {slide.metrics.map((m, i) => (
-          <div className="metric" key={i}>
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function VideoMetricsSide({ slide }) {
-  return (
-    <>
-      <RealVideoSide slide={slide} />
-      <div className="featured-metrics featured-metrics--ghost" aria-hidden="true">
-        {slide.metrics.map((m, i) => (
-          <div className="metric" key={i}>
-            <div className="metric-val">{m.value}</div>
-            <div className="metric-lbl">{m.label}</div>
-          </div>
-        ))}
       </div>
     </>
   );
@@ -3830,7 +3785,6 @@ function Release({ r, liked, onLike, onOpen }) {
           <div className="release-head">
             <span className={chipClass}>{CAT_LABEL[r.type] || tone}</span>
             <span className="release-date">{r.date}</span>
-            {r.badge && <span className="release-badge">{r.badge}</span>}
           </div>
           <h3
             className={`release-title${onOpen ? ' is-link' : ''}`}
@@ -4123,7 +4077,6 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
         <div className="article-header-inner">
           <div className="article-meta-row">
             <span className={`chip chip-${r.type}`}>{CAT_LABEL[r.type]}</span>
-            <span className="article-version">{r.version}</span>
             <span className="article-date-meta">{r.date}</span>
           </div>
           <h1 className="article-title">{r.title}</h1>
@@ -4226,7 +4179,6 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
                 <button key={rel.version} className="article-related-card" onClick={() => onOpen(rel)}>
                   <div className="article-related-card-meta">
                     <span className={`chip chip-${rel.type}`}>{CAT_LABEL[rel.type]}</span>
-                    <span className="article-version">{rel.version}</span>
                   </div>
                   <div className="article-related-card-title">{rel.title}</div>
                   <div className="article-related-card-date">{rel.date}</div>
