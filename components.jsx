@@ -890,6 +890,8 @@ function Footer() {
 /* ─── Article page view ─── */
 function ArticleView({ release, allReleases, onBack, onOpen }) {
   const r = release;
+  const articleYoutubeEmbed = getYoutubeEmbedUrl(r.youtubeVideo);
+  const articleVideoSrc = r.articleVideo || r.realVideo;
   const initials = r.author
     ? r.author.split(' ').map(w => w[0]).slice(0, 2).join('')
     : '?';
@@ -934,15 +936,24 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
       </div>
 
       {/* Video hero */}
-      {(r.articleVideo || r.realVideo) && (
+      {(articleYoutubeEmbed || articleVideoSrc) && (
         <div className="article-video-hero">
           <div className="article-video-container">
-            <video
-              src={r.articleVideo || r.realVideo}
-              controls
-              playsInline
-              preload="metadata"
-            />
+            {articleYoutubeEmbed ? (
+              <iframe
+                src={articleYoutubeEmbed}
+                title={r.youtubeTitle || r.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                src={articleVideoSrc}
+                controls
+                playsInline
+                preload="metadata"
+              />
+            )}
           </div>
         </div>
       )}

@@ -89,9 +89,6 @@ function App() {
 
   return (
     <>
-      <Topbar />
-      <Header />
-
       {openArticle ? (
         <ArticleView
           release={openArticle}
@@ -148,7 +145,6 @@ function App() {
       )}
 
       {/* <Roadmap /> */}
-      <Footer />
 
       <button
         onClick={() => window.postMessage({ type: '__activate_edit_mode' }, '*')}
@@ -157,7 +153,7 @@ function App() {
           width: 44, height: 44, borderRadius: '50%',
           background: 'var(--grad-brand)', color: '#fff',
           border: 'none', cursor: 'pointer', fontSize: 20,
-          display: 'grid', placeItems: 'center',
+          display: 'none', placeItems: 'center',
           boxShadow: '0 4px 16px rgba(23,45,95,0.35)',
           transition: 'transform 0.15s',
         }}

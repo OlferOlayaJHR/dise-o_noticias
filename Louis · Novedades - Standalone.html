@@ -1901,11 +1901,13 @@ button { font: inherit; cursor: pointer; }
   aspect-ratio: 16 / 9;
   box-shadow: 0 16px 56px rgba(23, 45, 95, 0.18);
 }
-.article-video-container video {
+.article-video-container video,
+.article-video-container iframe {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  border: 0;
 }
 
 /* Article body */
@@ -4051,6 +4053,8 @@ function Footer() {
 /* ─── Article page view ─── */
 function ArticleView({ release, allReleases, onBack, onOpen }) {
   const r = release;
+  const articleYoutubeEmbed = getYoutubeEmbedUrl(r.youtubeVideo);
+  const articleVideoSrc = r.articleVideo || r.realVideo;
   const initials = r.author
     ? r.author.split(' ').map(w => w[0]).slice(0, 2).join('')
     : '?';
@@ -4095,15 +4099,24 @@ function ArticleView({ release, allReleases, onBack, onOpen }) {
       </div>
 
       {/* Video hero */}
-      {(r.articleVideo || r.realVideo) && (
+      {(articleYoutubeEmbed || articleVideoSrc) && (
         <div className="article-video-hero">
           <div className="article-video-container">
-            <video
-              src={r.articleVideo || r.realVideo}
-              controls
-              playsInline
-              preload="metadata"
-            />
+            {articleYoutubeEmbed ? (
+              <iframe
+                src={articleYoutubeEmbed}
+                title={r.youtubeTitle || r.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                src={articleVideoSrc}
+                controls
+                playsInline
+                preload="metadata"
+              />
+            )}
           </div>
         </div>
       )}
@@ -4289,9 +4302,6 @@ function App() {
 
   return (
     <>
-      <Topbar />
-      <Header />
-
       {openArticle ? (
         <ArticleView
           release={openArticle}
@@ -4348,7 +4358,6 @@ function App() {
       )}
 
       {/* <Roadmap /> */}
-      <Footer />
 
       <button
         onClick={() => window.postMessage({ type: '__activate_edit_mode' }, '*')}
@@ -4357,7 +4366,7 @@ function App() {
           width: 44, height: 44, borderRadius: '50%',
           background: 'var(--grad-brand)', color: '#fff',
           border: 'none', cursor: 'pointer', fontSize: 20,
-          display: 'grid', placeItems: 'center',
+          display: 'none', placeItems: 'center',
           boxShadow: '0 4px 16px rgba(23,45,95,0.35)',
           transition: 'transform 0.15s',
         }}
